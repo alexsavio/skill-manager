@@ -1,16 +1,18 @@
 use serde::Deserialize;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::bundle::{Bundle, BundleMeta, SkillFile, SkillType};
 
 #[derive(Debug, Deserialize)]
 pub struct SourceManifest {
+    #[allow(dead_code)]
     pub source: Option<SourceMeta>,
     #[serde(default)]
     pub bundles: Vec<BundleDeclaration>,
 }
 
 #[derive(Debug, Deserialize)]
+#[allow(dead_code)]
 pub struct SourceMeta {
     pub name: Option<String>,
     pub description: Option<String>,
@@ -21,6 +23,7 @@ pub struct BundleDeclaration {
     pub name: String,
     pub path: String,
     pub description: Option<String>,
+    #[allow(dead_code)]
     pub tags: Option<Vec<String>>,
     #[serde(default)]
     pub paths: ComponentPaths,
@@ -50,7 +53,7 @@ impl ComponentPaths {
 }
 
 /// Load and parse an skm.toml manifest from a source root directory
-pub fn load_manifest(source_root: &PathBuf) -> Option<SourceManifest> {
+pub fn load_manifest(source_root: &Path) -> Option<SourceManifest> {
     let manifest_path = source_root.join("skm.toml");
     if !manifest_path.exists() {
         return None;
@@ -61,7 +64,7 @@ pub fn load_manifest(source_root: &PathBuf) -> Option<SourceManifest> {
 
 /// Build a Bundle from a manifest declaration by scanning its declared paths
 pub fn bundle_from_declaration(
-    source_root: &PathBuf,
+    source_root: &Path,
     decl: &BundleDeclaration,
 ) -> anyhow::Result<Bundle> {
     let bundle_root = source_root.join(&decl.path);
@@ -192,7 +195,7 @@ mod tests {
     #[test]
     fn test_load_manifest_not_present() {
         let dir = tempdir().unwrap();
-        assert!(load_manifest(&dir.path().to_path_buf()).is_none());
+        assert!(load_manifest(dir.path()).is_none());
     }
 
     #[test]
@@ -207,7 +210,7 @@ path = "src"
 "#,
         )
         .unwrap();
-        let manifest = load_manifest(&dir.path().to_path_buf()).unwrap();
+        let manifest = load_manifest(dir.path()).unwrap();
         assert_eq!(manifest.bundles.len(), 1);
         assert_eq!(manifest.bundles[0].name, "my-bundle");
         assert!(manifest.source.is_none());
@@ -241,7 +244,7 @@ path = "plugins/b"
 "#,
         )
         .unwrap();
-        let manifest = load_manifest(&dir.path().to_path_buf()).unwrap();
+        let manifest = load_manifest(dir.path()).unwrap();
         assert_eq!(
             manifest.source.as_ref().unwrap().name.as_deref(),
             Some("test-source")
@@ -343,7 +346,7 @@ path = "plugins/b"
             },
         };
 
-        let bundle = bundle_from_declaration(&dir.path().to_path_buf(), &decl).unwrap();
+        let bundle = bundle_from_declaration(dir.path(), &decl).unwrap();
         assert_eq!(bundle.name, "synapse-docs");
         assert_eq!(bundle.skills.len(), 1);
         assert_eq!(bundle.agents.len(), 1);

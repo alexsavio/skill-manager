@@ -1,5 +1,5 @@
 use serde::Deserialize;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// Type of skill item
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -212,13 +212,13 @@ impl Bundle {
     }
 
     /// Check if a path uses the resources format
-    pub fn is_resources_format(path: &PathBuf) -> bool {
+    pub fn is_resources_format(path: &Path) -> bool {
         path.join("resources").is_dir()
     }
 
     /// Check if a path uses the Anthropic/marketplace format
     /// Structure: skills/{name}/SKILL.md at the root level
-    pub fn is_anthropic_format(path: &PathBuf) -> bool {
+    pub fn is_anthropic_format(path: &Path) -> bool {
         let skills_dir = path.join("skills");
         if !skills_dir.is_dir() {
             return false;
@@ -317,7 +317,7 @@ impl Bundle {
     }
 
     /// Load metadata from meta.yaml file
-    fn load_meta_yaml(dir: &PathBuf) -> Option<ResourceMeta> {
+    fn load_meta_yaml(dir: &Path) -> Option<ResourceMeta> {
         let meta_path = dir.join("meta.yaml");
         if !meta_path.exists() {
             return None;
@@ -328,7 +328,7 @@ impl Bundle {
 
     /// Scan a subdirectory for skill files.
     /// Handles BOTH flat .md files AND {name}/SKILL.md directory format.
-    fn scan_type(bundle_path: &PathBuf, skill_type: SkillType) -> anyhow::Result<Vec<SkillFile>> {
+    fn scan_type(bundle_path: &Path, skill_type: SkillType) -> anyhow::Result<Vec<SkillFile>> {
         let type_dir = bundle_path.join(skill_type.dir_name());
 
         if !type_dir.exists() {
@@ -511,11 +511,11 @@ mod tests {
         let dir = tempdir().unwrap();
 
         // Without resources/ directory
-        assert!(!Bundle::is_resources_format(&dir.path().to_path_buf()));
+        assert!(!Bundle::is_resources_format(dir.path()));
 
         // With resources/ directory
         fs::create_dir(dir.path().join("resources")).unwrap();
-        assert!(Bundle::is_resources_format(&dir.path().to_path_buf()));
+        assert!(Bundle::is_resources_format(dir.path()));
     }
 
     #[test]
@@ -617,17 +617,17 @@ mod tests {
         let dir = tempdir().unwrap();
 
         // Without skills/ directory
-        assert!(!Bundle::is_anthropic_format(&dir.path().to_path_buf()));
+        assert!(!Bundle::is_anthropic_format(dir.path()));
 
         // With skills/ directory but no SKILL.md
         fs::create_dir(dir.path().join("skills")).unwrap();
-        assert!(!Bundle::is_anthropic_format(&dir.path().to_path_buf()));
+        assert!(!Bundle::is_anthropic_format(dir.path()));
 
         // With skills/{name}/SKILL.md
         let skill_dir = dir.path().join("skills").join("my-skill");
         fs::create_dir_all(&skill_dir).unwrap();
         fs::write(skill_dir.join("SKILL.md"), "# Skill content").unwrap();
-        assert!(Bundle::is_anthropic_format(&dir.path().to_path_buf()));
+        assert!(Bundle::is_anthropic_format(dir.path()));
     }
 
     #[test]

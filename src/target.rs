@@ -66,7 +66,7 @@ impl Tool {
     /// Write a skill file to the appropriate location for this tool
     pub fn write_file(
         &self,
-        target_dir: &PathBuf,
+        target_dir: &Path,
         bundle_name: &str,
         skill: &SkillFile,
     ) -> Result<PathBuf> {
@@ -116,7 +116,7 @@ impl Tool {
     // Phase 1+4: detect agent format and reverse-transform if needed
     fn write_claude(
         &self,
-        target_dir: &PathBuf,
+        target_dir: &Path,
         bundle_name: &str,
         skill: &SkillFile,
     ) -> Result<PathBuf> {
@@ -190,7 +190,7 @@ impl Tool {
     // Phase 4: detect agent format before transforming
     fn write_opencode(
         &self,
-        target_dir: &PathBuf,
+        target_dir: &Path,
         bundle_name: &str,
         skill: &SkillFile,
     ) -> Result<PathBuf> {
@@ -253,7 +253,7 @@ impl Tool {
     //   rules -> .cursor/rules/{bundle}-{name}/RULE.md (folder-based)
     fn write_cursor(
         &self,
-        target_dir: &PathBuf,
+        target_dir: &Path,
         bundle_name: &str,
         skill: &SkillFile,
     ) -> Result<PathBuf> {
@@ -314,7 +314,7 @@ impl Tool {
     //   rules -> .codex/rules/{bundle}-{name}/RULE.md (folder-based)
     fn write_codex(
         &self,
-        target_dir: &PathBuf,
+        target_dir: &Path,
         bundle_name: &str,
         skill: &SkillFile,
     ) -> Result<PathBuf> {
@@ -1432,7 +1432,7 @@ This is the agent content.
         };
 
         let result = Tool::Cursor.write_file(&target_dir, "tb", &skill).unwrap();
-        
+
         // Should be in .cursor/agents/ as a flat file
         let expected_path = target_dir.join(".cursor/agents/tb-my-agent.md");
         assert_eq!(result, expected_path);
@@ -1463,7 +1463,7 @@ This is the agent content.
         };
 
         let result = Tool::Cursor.write_file(&target_dir, "tb", &skill).unwrap();
-        
+
         // Should be in .cursor/commands/ as a flat file
         let expected_path = target_dir.join(".cursor/commands/tb-my-command.md");
         assert_eq!(result, expected_path);

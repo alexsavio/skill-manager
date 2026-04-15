@@ -13,7 +13,7 @@ use clap::{CommandFactory, Parser, Subcommand};
 use clap_complete::{generate, Shell};
 use colored::Colorize;
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::bundle::SkillType;
 use crate::config::{Config, SourceConfig};
@@ -266,7 +266,7 @@ fn main() -> Result<()> {
             to_rule,
             output,
         }) => {
-            convert_format(&source, to_rule, output.as_ref())?;
+            convert_format(&source, to_rule, output.as_deref())?;
         }
         Some(Commands::Rm { bundle, yes }) => {
             let filter_tool = if cli.cursor {
@@ -688,9 +688,9 @@ fn sources_add(name: Option<String>, path: String) -> Result<()> {
 
     // Check if path exists for local sources
     if let SourceConfig::Local { ref path, .. } = source {
-        let expanded = if path.starts_with("~/") {
+        let expanded = if let Some(stripped) = path.strip_prefix("~/") {
             let home = std::env::var("HOME")?;
-            PathBuf::from(format!("{}/{}", home, &path[2..]))
+            PathBuf::from(format!("{}/{}", home, stripped))
         } else {
             PathBuf::from(path)
         };
@@ -777,7 +777,7 @@ fn update_sources(config: &Config) -> Result<()> {
 fn refresh_installed_skills(
     config: &Config,
     tool: &Tool,
-    target_dir: &PathBuf,
+    target_dir: &Path,
     types: &[SkillType],
 ) -> Result<()> {
     use crate::discover::{discover_installed, filter_by_tool};
@@ -1007,7 +1007,7 @@ fn list_bundles(config: &Config) -> Result<()> {
     Ok(())
 }
 
-fn show_installed_skills(base: &PathBuf, filter_tool: Option<&str>) -> Result<()> {
+fn show_installed_skills(base: &Path, filter_tool: Option<&str>) -> Result<()> {
     use crate::discover::{
         discover_installed, filter_by_tool, group_by_tool, InstalledTool, SkillType,
     };
@@ -1108,7 +1108,7 @@ fn generate_completions(shell: Shell) {
     generate(shell, &mut cmd, "skm", &mut io::stdout());
 }
 
-fn interactive_remove(base: &PathBuf, filter_tool: Option<&str>) -> Result<()> {
+fn interactive_remove(base: &Path, filter_tool: Option<&str>) -> Result<()> {
     use crate::discover::{discover_installed, filter_by_tool, group_same_skills, remove_skill};
     use dialoguer::{theme::ColorfulTheme, Confirm, MultiSelect};
 
@@ -1222,7 +1222,7 @@ fn interactive_remove(base: &PathBuf, filter_tool: Option<&str>) -> Result<()> {
     Ok(())
 }
 
-fn clean_all_skills(base: &PathBuf, filter_tool: Option<&str>, skip_confirm: bool) -> Result<()> {
+fn clean_all_skills(base: &Path, filter_tool: Option<&str>, skip_confirm: bool) -> Result<()> {
     use crate::discover::{discover_installed, filter_by_tool, remove_skill};
     use dialoguer::{theme::ColorfulTheme, Confirm};
 
@@ -1316,7 +1316,7 @@ fn skill_matches_bundle(skill: &crate::discover::InstalledSkill, bundle_name: &s
 
 fn remove_bundle(
     bundle_name: &str,
-    base: &PathBuf,
+    base: &Path,
     filter_tool: Option<&str>,
     skip_confirm: bool,
 ) -> Result<()> {
@@ -1434,7 +1434,7 @@ fn remove_bundle(
     Ok(())
 }
 
-fn convert_format(source: &PathBuf, to_rule: bool, output: Option<&PathBuf>) -> Result<()> {
+fn convert_format(source: &Path, to_rule: bool, output: Option<&Path>) -> Result<()> {
     use std::fs;
     use std::io::Write;
 
@@ -1472,7 +1472,7 @@ fn convert_format(source: &PathBuf, to_rule: bool, output: Option<&PathBuf>) -> 
     Ok(())
 }
 
-fn convert_to_rule(content: &str, source_path: &PathBuf) -> String {
+fn convert_to_rule(content: &str, source_path: &Path) -> String {
     let lines: Vec<&str> = content.lines().collect();
 
     // Check if already has frontmatter
@@ -1556,7 +1556,7 @@ fn do_install(
     config: &Config,
     bundle_ref: &str,
     tool: &Tool,
-    target_dir: &PathBuf,
+    target_dir: &Path,
     types: &[SkillType],
 ) -> Result<()> {
     let (source_name, bundle_name) = parse_bundle_ref(bundle_ref);

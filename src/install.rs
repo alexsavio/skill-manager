@@ -1,6 +1,6 @@
 use anyhow::Result;
 use colored::Colorize;
-use std::path::PathBuf;
+use std::path::Path;
 
 use crate::bundle::SkillType;
 use crate::config::Config;
@@ -18,7 +18,7 @@ pub fn install_bundle(
     config: &Config,
     bundle_name: &str,
     tool: &Tool,
-    target_dir: &PathBuf,
+    target_dir: &Path,
     types: &[SkillType],
 ) -> Result<Vec<InstallRecord>> {
     // Find the bundle in configured sources
@@ -95,7 +95,7 @@ pub fn install_bundle(
 pub fn install_from_source(
     source: &dyn Source,
     tool: &Tool,
-    target_dir: &PathBuf,
+    target_dir: &Path,
     types: &[SkillType],
 ) -> Result<Vec<InstallRecord>> {
     let bundles = source.list_bundles()?;
@@ -155,7 +155,7 @@ pub fn install_bundle_from_source(
     source: &dyn Source,
     bundle_name: &str,
     tool: &Tool,
-    target_dir: &PathBuf,
+    target_dir: &Path,
     types: &[SkillType],
 ) -> Result<Vec<InstallRecord>> {
     let bundles = source.list_bundles()?;
@@ -220,6 +220,7 @@ pub fn install_bundle_from_source(
 mod tests {
     use super::*;
     use std::fs;
+    use std::path::PathBuf;
     use tempfile::tempdir;
 
     fn setup_test_source() -> (tempfile::TempDir, PathBuf) {
@@ -258,7 +259,7 @@ mod tests {
 
         for cmd in &bundle.commands {
             Tool::Claude
-                .write_file(&target_dir.path().to_path_buf(), "test-bundle", cmd)
+                .write_file(target_dir.path(), "test-bundle", cmd)
                 .unwrap();
         }
 
@@ -283,7 +284,7 @@ mod tests {
         // Test skill (should create directory structure)
         for skill in &bundle.skills {
             Tool::OpenCode
-                .write_file(&target_dir.path().to_path_buf(), "test-bundle", skill)
+                .write_file(target_dir.path(), "test-bundle", skill)
                 .unwrap();
         }
 
@@ -296,7 +297,7 @@ mod tests {
         // Test command
         for cmd in &bundle.commands {
             Tool::OpenCode
-                .write_file(&target_dir.path().to_path_buf(), "test-bundle", cmd)
+                .write_file(target_dir.path(), "test-bundle", cmd)
                 .unwrap();
         }
 
@@ -316,7 +317,7 @@ mod tests {
         // Test skill (should go to skills directory)
         for skill in &bundle.skills {
             Tool::Cursor
-                .write_file(&target_dir.path().to_path_buf(), "test-bundle", skill)
+                .write_file(target_dir.path(), "test-bundle", skill)
                 .unwrap();
         }
 
@@ -329,7 +330,7 @@ mod tests {
         // Test agent (should go to agents directory as flat file)
         for agent in &bundle.agents {
             Tool::Cursor
-                .write_file(&target_dir.path().to_path_buf(), "test-bundle", agent)
+                .write_file(target_dir.path(), "test-bundle", agent)
                 .unwrap();
         }
 
@@ -342,7 +343,7 @@ mod tests {
         // Test command (should go to commands directory as flat file)
         for command in &bundle.commands {
             Tool::Cursor
-                .write_file(&target_dir.path().to_path_buf(), "test-bundle", command)
+                .write_file(target_dir.path(), "test-bundle", command)
                 .unwrap();
         }
 
